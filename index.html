@@ -1,0 +1,1415 @@
+l<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NUMERA — Foreign Numbers, Instantly</title>
+<style>
+:root{
+  --bg:#05060f;--ink:#eef1ff;--dim:#a8b0d8;--mute:#6f78a6;
+  --gl2:rgba(255,255,255,.095);--gl:rgba(255,255,255,.055);
+  --edge:rgba(255,255,255,.16);--ac:#5b7cff;--ac2:#a06bff;--ac3:#31e6c4;
+  --good:#2ee6a0;--bad:#ff5f7a;--warn:#ffb454;
+  --r:18px;--rl:26px;--rx:34px;
+  --bl:saturate(180%) blur(22px);--bls:saturate(170%) blur(14px);
+  --sh:0 18px 50px -18px rgba(0,0,0,.75);--shl:0 40px 90px -30px rgba(0,0,0,.85);
+  --ring:0 0 0 1px var(--edge),0 1px 0 0 rgba(255,255,255,.1) inset;
+  --e:cubic-bezier(.22,1,.36,1);--mw:1220px;
+  --f:"Inter","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box}html,body{min-height:100%}
+body{margin:0;font-family:var(--f);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3,h4{margin:0;line-height:1.08;letter-spacing:-.02em}
+h1{font-size:clamp(2rem,5.2vw,3.7rem);font-weight:850}
+h2{font-size:clamp(1.4rem,3vw,2.15rem);font-weight:800}
+h3{font-size:1.08rem;font-weight:750}
+p{color:var(--dim);line-height:1.65;margin:0}
+.sub{color:var(--dim);font-size:1.02rem;max-width:62ch}
+.grad{background:linear-gradient(100deg,#fff,#b9c4ff 42%,#c9b3ff 72%,#8ff0dd);-webkit-background-clip:text;background-clip:text;color:transparent}
+.mono{font-family:var(--mono)}.muted{color:var(--mute)}
+.backdrop{position:fixed;inset:0;z-index:-2;overflow:hidden;background:radial-gradient(1200px 700px at 78% -10%,rgba(91,124,255,.2),transparent 60%),radial-gradient(1000px 600px at 8% 6%,rgba(160,107,255,.18),transparent 60%),linear-gradient(180deg,#0a0c1d,#05060f 55%)}
+.blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.5;will-change:transform}
+.b1{width:52vw;height:52vw;left:-12vw;top:-14vw;background:radial-gradient(circle,#5b7cff,transparent 65%);animation:d1 26s var(--e) infinite alternate}
+.b2{width:46vw;height:46vw;right:-10vw;top:2vw;background:radial-gradient(circle,#a06bff,transparent 65%);animation:d2 32s var(--e) infinite alternate}
+.b3{width:40vw;height:40vw;left:24vw;bottom:-18vw;background:radial-gradient(circle,#31e6c4,transparent 68%);animation:d3 38s var(--e) infinite alternate;opacity:.3}
+@keyframes d1{to{transform:translate3d(6vw,4vw,0) scale(1.12)}}@keyframes d2{to{transform:translate3d(-7vw,6vw,0) scale(1.08)}}@keyframes d3{to{transform:translate3d(4vw,-5vw,0) scale(1.15)}}
+.glass{background:linear-gradient(160deg,var(--gl2),var(--gl));border:1px solid var(--edge);backdrop-filter:var(--bl);-webkit-backdrop-filter:var(--bl);box-shadow:var(--sh),var(--ring);border-radius:var(--rl)}
+.gs{background:linear-gradient(160deg,rgba(255,255,255,.085),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.14);backdrop-filter:var(--bls);-webkit-backdrop-filter:var(--bls);border-radius:var(--r)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;padding:.78rem 1.3rem;border-radius:999px;cursor:pointer;border:1px solid var(--edge);font-weight:650;font-size:.92rem;background:linear-gradient(160deg,rgba(255,255,255,.13),rgba(255,255,255,.05));backdrop-filter:var(--bls);-webkit-backdrop-filter:var(--bls);color:var(--ink);transition:transform .35s var(--e),box-shadow .35s var(--e),background .35s var(--e);white-space:nowrap;box-shadow:0 10px 26px -14px rgba(0,0,0,.8)}
+.btn:hover{transform:translateY(-2px);background:linear-gradient(160deg,rgba(255,255,255,.2),rgba(255,255,255,.07))}
+.btn:active{transform:none}
+.btn-p{border-color:rgba(255,255,255,.26);color:#fff;background:linear-gradient(135deg,rgba(91,124,255,.95),rgba(160,107,255,.9));box-shadow:0 16px 40px -16px rgba(91,124,255,.85),0 1px 0 rgba(255,255,255,.3) inset}
+.btn-p:hover{background:linear-gradient(135deg,#6c8aff,#b07fff)}
+.btn-b{width:100%}.btn-s{padding:.52rem .95rem;font-size:.82rem}
+.chip{padding:.48rem .92rem;border-radius:999px;font-size:.83rem;font-weight:650;cursor:pointer;border:1px solid var(--edge);background:rgba(255,255,255,.05);color:var(--dim);backdrop-filter:var(--bls);-webkit-backdrop-filter:var(--bls);transition:.3s var(--e)}
+.chip:hover{color:var(--ink);background:rgba(255,255,255,.1)}
+.chip.on{color:#fff;border-color:rgba(255,255,255,.3);background:linear-gradient(135deg,rgba(91,124,255,.85),rgba(160,107,255,.8))}
+header.nav{position:sticky;top:14px;z-index:60;margin:14px auto 0;max-width:var(--mw);width:calc(100% - 28px);border-radius:var(--rx);display:flex;align-items:center;gap:1rem;padding:.7rem .8rem .7rem 1.1rem}
+.brand{display:flex;align-items:center;gap:.7rem;font-weight:800;letter-spacing:.14em;font-size:.92rem}
+.mark{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-weight:900;background:linear-gradient(135deg,#5b7cff,#a06bff 55%,#31e6c4);box-shadow:0 8px 22px -8px rgba(91,124,255,.9),0 1px 0 rgba(255,255,255,.45) inset}
+nav.links{display:flex;gap:.15rem;flex:1;margin-left:.5rem}
+nav.links a{padding:.55rem .9rem;border-radius:999px;font-size:.89rem;font-weight:650;color:var(--dim);transition:.3s var(--e)}
+nav.links a:hover{color:var(--ink);background:rgba(255,255,255,.07)}
+nav.links a.active{color:#fff;background:rgba(255,255,255,.1);box-shadow:var(--ring)}
+.nav-a{display:flex;align-items:center;gap:.5rem}.cart-b{position:relative}
+.badge{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:999px;display:grid;place-items:center;font-size:.7rem;font-weight:800;color:#fff;padding:0 5px;background:linear-gradient(135deg,#ff5f7a,#a06bff);transform:scale(0);transition:transform .35s var(--e)}
+.badge.show{transform:scale(1)}.burger{display:none}
+main{max-width:var(--mw);margin:0 auto;padding:0 14px 80px}
+.view{display:none;animation:vin .6s var(--e) both}.view.on{display:block}
+@keyframes vin{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.kicker{display:inline-flex;align-items:center;gap:.5rem;font-size:.73rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--ac3);box-shadow:0 0 14px var(--ac3)}
+.sec-h{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;margin:56px 0 16px;flex-wrap:wrap}
+.hero{margin-top:30px;padding:clamp(24px,4vw,50px);position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(700px 380px at 88% 8%,rgba(91,124,255,.28),transparent 62%),radial-gradient(520px 320px at 4% 92%,rgba(49,230,196,.14),transparent 60%)}
+.hg{position:relative;display:grid;grid-template-columns:1.12fr .88fr;gap:2rem;align-items:center}
+.hero h1{margin:.7rem 0 .9rem}.cta{display:flex;gap:.7rem;flex-wrap:wrap;margin-top:1.5rem}
+.mini{display:flex;gap:1.6rem;margin-top:1.7rem;flex-wrap:wrap}
+.mini b{display:block;font-size:1.28rem;font-weight:820}
+.mini span{font-size:.76rem;color:var(--mute);letter-spacing:.05em}
+.fp{display:grid;gap:.72rem}
+.pc{display:flex;align-items:center;gap:.85rem;padding:.82rem .92rem;transition:transform .5s var(--e)}
+.pc:hover{transform:translateX(6px)}
+.pm{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-weight:900;color:#fff;font-size:.84rem;flex:0 0 auto;box-shadow:0 10px 26px -12px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.35) inset}
+.pc .mt{flex:1;min-width:0}.pc .mt b{display:block;font-size:.9rem}.pc .mt i{font-style:normal;font-size:.74rem;color:var(--mute)}
+.pt{font-weight:800;font-size:.87rem;color:#bfe9ff;white-space:nowrap}
+.trust{display:grid;grid-template-columns:repeat(4,1fr);gap:.7rem;margin-top:14px}
+.trust div{padding:.95rem 1rem;border-radius:var(--r);display:flex;gap:.55rem;align-items:center;font-size:.82rem;color:var(--dim)}
+.toolbar{display:flex;gap:.7rem;align-items:center;flex-wrap:wrap;padding:.8rem;border-radius:var(--rl)}
+.search{flex:1;min-width:200px;display:flex;align-items:center;gap:.6rem;padding:.55rem .9rem;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--edge)}
+.search input{flex:1;background:none;border:0;outline:none;font-size:.9rem}
+.search input::placeholder{color:var(--mute)}
+select.sel{padding:.55rem 2rem .55rem 1rem;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--edge);outline:none;appearance:none;cursor:pointer;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8'><path d='M1 1l5 5 5-5' stroke='%23a8b0d8' stroke-width='1.8' fill='none' stroke-linecap='round'/></svg>");background-repeat:no-repeat;background-position:right .8rem center}
+.frow{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(262px,1fr));gap:15px;margin-top:18px}
+.card{padding:1.08rem;display:flex;flex-direction:column;gap:.78rem;position:relative;overflow:hidden;transition:transform .5s var(--e),box-shadow .5s var(--e)}
+.card:hover{transform:translateY(-7px);box-shadow:var(--shl),var(--ring)}
+.card:before{content:"";position:absolute;inset:0;opacity:0;transition:opacity .5s var(--e);pointer-events:none;background:radial-gradient(420px 200px at 80% 0%,rgba(91,124,255,.2),transparent 60%)}
+.card:hover:before{opacity:1}
+.ct{display:flex;align-items:center;gap:.75rem}
+.flag{font-size:1.65rem;line-height:1;filter:drop-shadow(0 4px 10px rgba(0,0,0,.6))}
+.ct .t{flex:1;min-width:0}.ct .t b{display:block;font-size:.95rem;font-weight:750}.ct .t i{font-style:normal;font-size:.74rem;color:var(--mute)}
+.pill{font-size:.66rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:.26rem .58rem;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:var(--dim);white-space:nowrap}
+.pill.hot{color:#ffd8a0;border-color:rgba(255,180,84,.4);background:rgba(255,180,84,.12)}
+.np{font-family:var(--mono);font-size:1rem;letter-spacing:.05em;color:#dbe3ff;padding:.7rem .88rem;border-radius:var(--r);background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.09)}
+.cf{display:flex;align-items:center;justify-content:space-between;gap:.7rem;margin-top:auto}
+.cost{font-size:1.18rem;font-weight:820}.cost small{font-size:.7rem;font-weight:600;color:var(--mute);display:block;letter-spacing:.04em}
+.stars{font-size:.76rem;color:#ffcf7a;letter-spacing:.06em}
+.stk{display:flex;align-items:center;gap:.5rem;font-size:.74rem;color:var(--mute)}
+.bar{height:5px;border-radius:99px;background:rgba(255,255,255,.08);flex:1;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#31e6c4,#5b7cff)}
+.empty{padding:54px 20px;text-align:center;border-radius:var(--rl);margin-top:18px}
+.ov{position:fixed;inset:0;z-index:90;background:rgba(4,6,16,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .4s var(--e)}
+.ov.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;z-index:100;left:50%;top:50%;transform:translate(-50%,-46%) scale(.96);opacity:0;pointer-events:none;width:min(560px,calc(100% - 28px));max-height:88vh;overflow:auto;padding:1.35rem;transition:transform .5s var(--e),opacity .4s var(--e)}
+.sheet.on{transform:translate(-50%,-50%) scale(1);opacity:1;pointer-events:auto}
+.sh{display:flex;align-items:flex-start;gap:1rem;margin-bottom:.85rem}
+.x{margin-left:auto;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;cursor:pointer;border:1px solid var(--edge);background:rgba(255,255,255,.06);transition:.3s var(--e);flex:0 0 auto}
+.x:hover{background:rgba(255,95,122,.22);border-color:rgba(255,95,122,.4)}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:.65rem;margin:.85rem 0}
+.kv div{padding:.78rem .88rem;border-radius:var(--r);background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09)}
+.kv b{display:block;font-size:.92rem;margin-top:.2rem}
+.kv span{font-size:.7rem;color:var(--mute);letter-spacing:.06em;text-transform:uppercase}
+.ticks{list-style:none;padding:0;margin:.6rem 0 0;display:grid;gap:.48rem}
+.ticks li{display:flex;gap:.6rem;font-size:.86rem;color:var(--dim)}
+.ticks li:before{content:"\2713";color:var(--good);font-weight:900}
+.drawer{position:fixed;z-index:100;top:0;right:0;height:100%;width:min(420px,100%);transform:translateX(103%);transition:transform .55s var(--e);border-radius:var(--rl) 0 0 var(--rl);display:flex;flex-direction:column;padding:1.15rem}
+.drawer.on{transform:none}.dh{display:flex;align-items:center;gap:.8rem;margin-bottom:.85rem}
+.cl{flex:1;overflow:auto;display:grid;gap:.68rem;align-content:start;padding-right:4px}
+.ci{display:flex;gap:.75rem;align-items:center;padding:.72rem;border-radius:var(--r);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+.ci .flag{font-size:1.35rem}.ci .cx{flex:1;min-width:0}
+.ci .cx b{display:block;font-size:.84rem}.ci .cx i{font-style:normal;font-size:.72rem;color:var(--mute)}
+.qty{display:flex;align-items:center;gap:.28rem}
+.qty button{width:26px;height:26px;border-radius:9px;border:1px solid var(--edge);background:rgba(255,255,255,.06);cursor:pointer;line-height:1;transition:.25s var(--e)}
+.qty button:hover{background:rgba(255,255,255,.14)}
+.qty b{min-width:22px;text-align:center;font-size:.84rem}
+.df{border-top:1px solid rgba(255,255,255,.1);padding-top:.9rem;margin-top:.9rem;display:grid;gap:.68rem}
+.rb{display:flex;align-items:center;justify-content:space-between}
+.total{font-size:1.48rem;font-weight:850}
+.form{display:grid;gap:.95rem;margin-top:1.1rem}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:.95rem}
+.field{display:grid;gap:.38rem}
+.field label{font-size:.76rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}
+.field input,.field select,.field textarea{width:100%;padding:.82rem .98rem;border-radius:var(--r);outline:none;background:rgba(255,255,255,.055);border:1px solid var(--edge);transition:.3s var(--e);font-size:.91rem}
+.field textarea{resize:vertical;min-height:100px}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:rgba(91,124,255,.75);background:rgba(91,124,255,.1);box-shadow:0 0 0 4px rgba(91,124,255,.14)}
+.field input::placeholder,.field textarea::placeholder{color:var(--mute)}
+.err{color:var(--bad);font-size:.78rem;min-height:1em}
+.ck{display:grid;grid-template-columns:1.25fr .75fr;gap:16px;align-items:start;margin-top:20px}
+.sum{padding:1.22rem;position:sticky;top:100px}
+.sl{display:flex;justify-content:space-between;font-size:.88rem;color:var(--dim);padding:.38rem 0}
+.sl.tot{border-top:1px solid rgba(255,255,255,.12);margin-top:.55rem;padding-top:.85rem;color:var(--ink);font-weight:800;font-size:1.08rem}
+.note{display:flex;gap:.55rem;font-size:.78rem;color:var(--mute);padding:.72rem .82rem;border-radius:var(--r);background:rgba(49,230,196,.07);border:1px solid rgba(49,230,196,.2)}
+.wc{max-width:600px;margin:56px auto;padding:2.3rem;text-align:center}
+.tick{width:72px;height:72px;border-radius:50%;margin:0 auto 1.1rem;display:grid;place-items:center;font-size:1.9rem;background:linear-gradient(135deg,rgba(46,230,160,.28),rgba(49,230,196,.14));border:1px solid rgba(46,230,160,.45);box-shadow:0 0 60px -10px rgba(46,230,160,.6)}
+.order{font-family:var(--mono);font-size:.98rem;letter-spacing:.1em;color:#bfe9ff;padding:.68rem 1rem;border-radius:var(--r);background:rgba(0,0,0,.3);border:1px dashed rgba(255,255,255,.16);margin:1.05rem 0}
+.faq{display:grid;gap:.68rem;margin-top:18px}
+.q{padding:1rem 1.1rem;cursor:pointer;border-radius:var(--r)}
+.q summary{font-weight:700;font-size:.93rem;list-style:none;display:flex;justify-content:space-between;gap:1rem}
+.q summary::-webkit-details-marker{display:none}
+.q summary:after{content:"+";color:var(--mute);font-weight:800;transition:.3s var(--e)}
+.q[open] summary:after{transform:rotate(45deg)}.q p{margin-top:.65rem;font-size:.86rem}
+footer{max-width:var(--mw);margin:0 auto;padding:28px 14px 38px;border-top:1px solid rgba(255,255,255,.08);display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;font-size:.81rem;color:var(--mute)}
+footer a:hover{color:var(--ink)}
+.toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,140%);z-index:200;padding:.78rem 1.18rem;border-radius:999px;font-size:.86rem;font-weight:650;transition:transform .5s var(--e);background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.07));border:1px solid var(--edge);backdrop-filter:var(--bls);-webkit-backdrop-filter:var(--bls);box-shadow:var(--sh)}
+.toast.on{transform:translate(-50%,0)}
+/* Dashboard extras */
+.wallet{display:flex;align-items:center;justify-content:space-between;gap:1.2rem;flex-wrap:wrap;padding:1.4rem 1.6rem;border-radius:var(--rl);margin-top:20px}
+.wallet .bal{font-size:2.1rem;font-weight:850;letter-spacing:-.02em}
+.wallet .bal small{font-size:.8rem;font-weight:600;color:var(--mute);display:block;letter-spacing:.08em;text-transform:uppercase}
+.wallet .wbtns{display:flex;gap:.6rem;flex-wrap:wrap}
+.wallet .wbtns .btn{padding:.7rem 1.3rem}
+.tx{padding:1.1rem;border-radius:var(--rl);margin-top:16px}
+.tx .th{display:flex;align-items:center;justify-content:space-between;margin-bottom:.6rem}
+.tx .ti{display:flex;align-items:center;gap:.75rem;padding:.6rem 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:.85rem}
+.tx .ti:last-child{border-bottom:0}
+.tx .ti .flag{font-size:1.1rem}
+.tx .ti .d{flex:1;color:var(--dim)}
+.tx .ti .amt{font-weight:750;font-family:var(--mono)}
+.tx .ti .amt.pos{color:var(--good)}
+.tx .ti .amt.neg{color:var(--warn)}
+.tx .ti .amt.pending{color:var(--warn);font-size:.78rem}
+.country-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:18px}
+.country-card{padding:1rem;display:flex;align-items:center;gap:.75rem;cursor:pointer;transition:transform .4s var(--e),box-shadow .4s var(--e)}
+.country-card:hover{transform:translateY(-4px);box-shadow:var(--shl),var(--ring)}
+.country-card .flag{font-size:1.7rem}
+.country-card b{display:block;font-size:.95rem}
+.country-card i{font-style:normal;font-size:.74rem;color:var(--mute)}
+.plat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-top:18px}
+.plat-card{padding:1.1rem;display:flex;align-items:center;gap:.85rem;cursor:pointer;transition:transform .4s var(--e),box-shadow .4s var(--e)}
+.plat-card:hover{transform:translateY(-4px);box-shadow:var(--shl),var(--ring)}
+.plat-card .pm{width:44px;height:44px;font-size:.8rem}
+.plat-card b{display:block;font-size:.95rem}
+.plat-card i{font-style:normal;font-size:.74rem;color:var(--mute)}
+.num-card{padding:1rem;display:flex;flex-direction:column;gap:.6rem;cursor:pointer;transition:transform .4s var(--e),box-shadow .4s var(--e)}
+.num-card:hover{transform:translateY(-5px);box-shadow:var(--shl),var(--ring)}
+.num-card .np{font-size:.88rem}
+.num-card .cost{font-size:1.12rem}
+.num-card .cost small{font-size:.66rem}
+.back-bar{display:flex;align-items:center;gap:.6rem;margin-top:20px;font-size:.85rem;color:var(--dim)}
+.back-bar button{background:none;border:1px solid var(--edge);border-radius:999px;padding:.4rem .9rem;cursor:pointer;color:var(--dim);font-size:.8rem;transition:.3s var(--e)}
+.back-bar button:hover{color:var(--ink);background:rgba(255,255,255,.07)}
+/* Auth */
+.auth-wrap{max-width:440px;margin:50px auto;padding:2rem;position:relative}
+.auth-tabs{display:flex;gap:.4rem;margin-bottom:1.3rem;background:rgba(255,255,255,.05);padding:.3rem;border-radius:999px;border:1px solid var(--edge)}
+.auth-tabs button{flex:1;padding:.6rem;border-radius:999px;border:0;background:none;cursor:pointer;font-weight:650;font-size:.9rem;color:var(--dim);transition:.3s var(--e)}
+.auth-tabs button.on{background:linear-gradient(135deg,rgba(91,124,255,.85),rgba(160,107,255,.8));color:#fff}
+/* Customer service floating icon */
+.cs-icon{position:fixed;bottom:24px;right:24px;z-index:80;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;cursor:pointer;border:1px solid var(--edge);background:linear-gradient(135deg,rgba(91,124,255,.95),rgba(160,107,255,.9));box-shadow:0 12px 30px -10px rgba(91,124,255,.8);transition:transform .35s var(--e);color:#fff;font-size:1.3rem}
+.cs-icon:hover{transform:scale(1.1)}
+.cs-icon .tip{position:absolute;right:60px;top:50%;transform:translateY(-50%);white-space:nowrap;background:rgba(10,12,29,.95);border:1px solid var(--edge);padding:.4rem .8rem;border-radius:999px;font-size:.76rem;color:var(--dim);opacity:0;pointer-events:none;transition:opacity .3s var(--e)}
+.cs-icon:hover .tip{opacity:1}
+.auth-cs{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;cursor:pointer;border:1px solid var(--edge);background:rgba(255,255,255,.08);color:var(--dim);font-size:1rem;transition:.3s var(--e)}
+.auth-cs:hover{background:rgba(91,124,255,.25);color:#fff;transform:scale(1.08)}
+.tg-btn{display:inline-flex;align-items:center;gap:.55rem;padding:.78rem 1.3rem;border-radius:999px;font-weight:650;font-size:.9rem;color:#fff;background:linear-gradient(135deg,#2aabee,#229ed9);border:1px solid rgba(255,255,255,.2);box-shadow:0 12px 30px -12px rgba(42,171,238,.8);transition:transform .35s var(--e)}
+.tg-btn:hover{transform:translateY(-2px)}
+/* Loading spinner */
+.spinner{width:46px;height:46px;border-radius:50%;border:4px solid rgba(255,255,255,.15);border-top-color:var(--ac3);animation:spin .9s linear infinite;margin:0 auto 1rem}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-sheet{text-align:center;padding:2.4rem 1.6rem}
+@media(max-width:940px){.hg{grid-template-columns:1fr}.trust{grid-template-columns:1fr 1fr}.ck{grid-template-columns:1fr}.sum{position:static}}
+@media(max-width:720px){nav.links{display:none}nav.links.open{display:flex;position:absolute;top:64px;left:0;right:0;flex-direction:column;padding:.6rem;border-radius:var(--rl);background:linear-gradient(160deg,rgba(20,22,42,.97),rgba(10,12,29,.97));border:1px solid var(--edge);box-shadow:var(--shl)}.burger{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;cursor:pointer;border:1px solid var(--edge);background:rgba(255,255,255,.06)}.fg{grid-template-columns:1fr}.trust{grid-template-columns:1fr}.kv{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---- account details card (deposit) ---- */
+.acct-ov{position:fixed;inset:0;z-index:300;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(3,5,14,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.acct-ov.open{display:flex;animation:acctIn .25s ease}
+@keyframes acctIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+.acct-card{position:relative;width:min(400px,100%);padding:26px 22px 22px;border-radius:24px;color:var(--ink);text-align:center;background:linear-gradient(150deg,rgba(255,255,255,.16),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.2);box-shadow:0 30px 70px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.15);backdrop-filter:blur(24px) saturate(150%);-webkit-backdrop-filter:blur(24px) saturate(150%)}
+.acct-x{position:absolute;top:12px;right:14px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:var(--ink);cursor:pointer;font-size:14px}
+.acct-state{display:flex;flex-direction:column;align-items:center;gap:12px;padding:26px 0}
+.acct-spin{width:36px;height:36px;border-radius:50%;border:3px solid rgba(255,255,255,.15);border-top-color:var(--ac3);animation:acctSpin .8s linear infinite}
+@keyframes acctSpin{to{transform:rotate(360deg)}}
+.acct-muted{color:var(--dim);font-size:.9rem;margin:0}
+.acct-icon{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:rgba(255,99,99,.15);color:#ff8a8a}
+.acct-kicker{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin:0}
+.acct-bank{font-size:1.25rem;margin:.35rem 0 0}
+.acct-name{color:var(--dim);font-size:.9rem;margin:.2rem 0 0}
+.acct-number-row{margin:18px 0 14px;display:flex;align-items:center;justify-content:center;gap:10px;padding:14px;border-radius:16px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.12)}
+.acct-number{font-size:1.5rem;letter-spacing:.12em;font-weight:700;word-break:break-all}
+.acct-copy{padding:8px 14px;border-radius:12px;border:1px solid rgba(49,230,196,.4);background:rgba(49,230,196,.12);color:var(--ac3);font-weight:600;cursor:pointer;transition:.2s;white-space:nowrap}
+.acct-copy.done{background:var(--ac3);color:#031}
+.acct-meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:left;margin-bottom:12px}
+.acct-meta div{padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05)}
+.acct-meta span{display:block;font-size:.72rem;color:var(--mute);margin-bottom:3px}
+.acct-meta b{font-size:.92rem}
+.acct-note{font-size:.8rem;color:var(--mute);margin:0 0 14px}
+.acct-btn{width:100%;padding:13px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:var(--ink);font-weight:600;cursor:pointer}
+.acct-btn-p{background:linear-gradient(135deg,var(--ac),var(--ac2));border:0}
+.acct-pill{display:inline-block;margin-top:10px;padding:6px 12px;border-radius:999px;font-size:.78rem;background:rgba(255,190,70,.14);color:#ffc857;border:1px solid rgba(255,190,70,.35)}
+</style>
+</head>
+<body>
+<div class="backdrop"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span></div>
+
+<header class="nav glass">
+  <a class="brand" href="#" data-go="home"><span class="mark">N</span>NUMERA</a>
+  <nav class="links" id="navlinks">
+    <a href="#" data-go="home" class="active">Home</a>
+    <a href="#" data-go="dashboard">Dashboard</a>
+    <a href="#" data-go="support">Support</a>
+  </nav>
+  <div class="nav-a">
+    <button class="btn btn-s cart-b" id="cartBtn">Cart <span class="badge" id="badge">0</span></button>
+    <button class="burger" id="burger">&#9776;</button>
+  </div>
+</header>
+
+<main>
+  <!-- ========== HOME VIEW ========== -->
+  <section class="view on" id="v-home">
+    <div class="hero glass">
+      <div class="hg">
+        <div>
+          <span class="kicker"><span class="dot"></span>Live inventory &middot; 42 countries</span>
+          <h1>Foreign numbers,<br><span class="grad">active in 90 seconds.</span></h1>
+          <p class="sub">Verified virtual numbers for WhatsApp, Telegram, Signal, Viber and Discord. Instant delivery, real carrier routes, full refund if a code never lands.</p>
+          <div class="cta">
+            <button class="btn btn-p" id="continueBtn">Continue &rarr;</button>
+            <button class="btn" data-go="support">How it works</button>
+          </div>
+          <div class="mini">
+            <div><b>128,400+</b><span>VERIFICATIONS</span></div>
+            <div><b>99.2%</b><span>CODE DELIVERY</span></div>
+            <div><b>42</b><span>COUNTRIES</span></div>
+          </div>
+        </div>
+        <div class="fp">
+          <div class="pc gs"><span class="pm" style="background:linear-gradient(135deg,#25d366,#128c7e)">WA</span><span class="mt"><b>WhatsApp</b><i>Instant &middot; OTP ready</i></span><span class="pt">₦3,500</span></div>
+          <div class="pc gs"><span class="pm" style="background:linear-gradient(135deg,#2aabee,#229ed9)">TG</span><span class="mt"><b>Telegram</b><i>Instant &middot; OTP ready</i></span><span class="pt">₦2,000</span></div>
+          <div class="pc gs"><span class="pm" style="background:linear-gradient(135deg,#3a76f0,#1b4fd8)">SG</span><span class="mt"><b>Signal</b><i>Instant &middot; OTP ready</i></span><span class="pt">₦2,800</span></div>
+          <div class="pc gs"><span class="pm" style="background:linear-gradient(135deg,#7360f2,#4b3bc4)">VB</span><span class="mt"><b>Viber</b><i>Instant &middot; OTP ready</i></span><span class="pt">₦1,500</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="trust">
+      <div class="gs"><span>⚡</span> 90-second delivery</div>
+      <div class="gs"><span>🔒</span> Encrypted &amp; private</div>
+      <div class="gs"><span>💳</span> Pay with wallet</div>
+      <div class="gs"><span>♻️</span> Auto-refund on failure</div>
+    </div>
+  </section>
+
+  <!-- ========== AUTH VIEW ========== -->
+  <section class="view" id="v-auth">
+    <div class="auth-wrap glass">
+      <div class="auth-cs" id="authCsIcon" title="Customer service">💬</div>
+      <div class="auth-tabs">
+        <button id="tabLogin" class="on">Login</button>
+        <button id="tabSignup">Sign up</button>
+      </div>
+
+      <!-- Login form -->
+      <form id="loginForm" style="display:grid;gap:.95rem">
+        <div class="field">
+          <label>Email or username</label>
+          <input type="text" id="loginId" placeholder="you@example.com" autocomplete="username">
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" id="loginPass" placeholder="••••••••" autocomplete="current-password">
+        </div>
+        <p class="err" id="loginErr"></p>
+        <button type="submit" class="btn btn-p btn-b">Login</button>
+        <p style="font-size:.82rem;text-align:center">New here? <a href="#" id="goSignupLink" style="color:var(--ac)">Create an account</a></p>
+      </form>
+
+      <!-- Signup form -->
+      <form id="signupForm" style="display:none;gap:.95rem">
+        <div class="fg">
+          <div class="field">
+            <label>First name</label>
+            <input type="text" id="signupFirst" placeholder="Enter first name" autocomplete="given-name">
+          </div>
+          <div class="field">
+            <label>Last name</label>
+            <input type="text" id="signupLast" placeholder="Enter last name" autocomplete="family-name">
+          </div>
+        </div>
+        <div class="field">
+          <label>Email</label>
+          <input type="email" id="signupEmail" placeholder="you@example.com" autocomplete="email">
+        </div>
+        <div class="field">
+          <label>Phone number</label>
+          <input type="tel" id="signupPhone" placeholder="080 1234 5678" autocomplete="tel" inputmode="tel">
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" id="signupPass" placeholder="Min. 6 characters" autocomplete="new-password">
+        </div>
+        <p class="err" id="signupErr"></p>
+        <button type="submit" class="btn btn-p btn-b" id="signupSubmitBtn">Create account</button>
+        <p style="font-size:.82rem;text-align:center">Already registered? <a href="#" id="goLoginLink" style="color:var(--ac)">Login</a></p>
+        <a class="tg-btn" href="http://t.me/Numeracustomerbot" target="_blank" rel="noopener" style="justify-content:center;margin-top:.4rem">
+          <span>✈️</span> Chat customer service on Telegram
+        </a>
+      </form>
+    </div>
+  </section>
+
+  <!-- ========== DASHBOARD VIEW ========== -->
+  <section class="view" id="v-dashboard">
+    <div class="sec-h" style="margin-top:24px">
+      <div><span class="kicker"><span class="dot"></span>Dashboard</span><h2>Your wallet &amp; numbers</h2></div>
+      <button class="btn btn-s" id="logoutBtn">Logout</button>
+    </div>
+
+    <!-- Wallet box -->
+    <div class="wallet glass">
+      <div>
+        <small style="display:block;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)">Wallet balance</small>
+        <div class="bal" id="walletBalance">₦0</div>
+        <div class="muted mono" id="walletUserId" style="font-size:.74rem;margin-top:.25rem;letter-spacing:.08em"></div>
+      </div>
+      <div class="wbtns">
+        <button class="btn btn-p" id="depositBtn">Deposit</button>
+        <button class="btn" id="withdrawBtn">Withdraw</button>
+      </div>
+    </div>
+
+    <!-- Transaction history -->
+    <div class="tx glass">
+      <div class="th"><h3>Transaction history</h3><span class="muted" style="font-size:.76rem">Last 5</span></div>
+      <div id="txList"></div>
+    </div>
+
+    <!-- Country list (step 1) -->
+    <div id="countryStep">
+      <div class="sec-h"><h2>Choose a country</h2></div>
+      <div class="country-grid" id="countryGrid"></div>
+    </div>
+
+    <!-- Platform list (step 2) -->
+    <div id="platformStep" style="display:none">
+      <div class="back-bar"><button id="backToCountries">← Countries</button><span id="selectedCountryLabel"></span></div>
+      <div class="sec-h"><h2>Choose a platform</h2></div>
+      <div class="plat-grid" id="platGrid"></div>
+    </div>
+
+    <!-- Number list (step 3) -->
+    <div id="numberStep" style="display:none">
+      <div class="back-bar"><button id="backToPlatforms">← Platforms</button><span id="selectedPlatformLabel"></span></div>
+      <div class="sec-h"><h2>Select a number</h2></div>
+      <div class="grid" id="numberGrid" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))"></div>
+    </div>
+  </section>
+
+  <!-- ========== DEPOSIT / PAYMENT VIEW ========== -->
+  <section class="view" id="v-deposit">
+    <div class="back-bar" style="margin-top:24px"><button id="backToDashboard">← Dashboard</button></div>
+    <div style="max-width:540px;margin:20px auto;">
+      <div class="glass" style="padding:1.6rem">
+        <h2 style="margin-bottom:.4rem">Deposit funds</h2>
+        <p class="sub" style="font-size:.9rem;margin-bottom:1.2rem">Enter the amount you want to add to your wallet. Minimum deposit is ₦1,000.</p>
+        <div class="field" style="margin-bottom:1rem">
+          <label>Amount (₦)</label>
+          <input type="number" id="depositAmount" placeholder="Min. ₦1,000" min="1000" step="100">
+        </div>
+        <button class="btn btn-p btn-b" id="generateBankBtn">Continue to payment</button>
+        <div id="bankDetails" style="display:none;margin-top:1.4rem;padding:1.1rem;border-radius:var(--r);background:rgba(49,230,196,.07);border:1px solid rgba(49,230,196,.25)">
+          <p style="font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:.5rem">Transfer to</p>
+          <div style="display:grid;gap:.55rem">
+            <div style="display:flex;justify-content:space-between;font-size:.9rem"><span class="muted">Bank</span><b id="depBankName">—</b></div>
+            <div style="display:flex;justify-content:space-between;font-size:.9rem"><span class="muted">Account name</span><b id="depAccountName">—</b></div>
+            <div style="display:flex;justify-content:space-between;font-size:.9rem"><span class="muted">Account number</span><b class="mono" id="depAccountNumber" style="letter-spacing:.08em">—</b></div>
+            <div style="display:flex;justify-content:space-between;font-size:.9rem"><span class="muted">Amount</span><b id="bankAmountDisplay">₦0</b></div>
+            <div style="display:flex;justify-content:space-between;font-size:.9rem"><span class="muted">Expires</span><b id="depExpires">—</b></div>
+          </div>
+          <button class="btn btn-p btn-b" id="confirmDepositBtn" style="margin-top:1rem">I've sent the money</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== WAITING FOR OTP VIEW ========== -->
+  <section class="view" id="v-otp">
+    <div class="wc glass" style="margin-top:80px">
+      <div class="tick" style="animation:pulse 1.8s infinite">⏳</div>
+      <h2>Waiting for OTP</h2>
+      <span class="acct-pill">Status: Pending</span>
+      <p class="sub" style="margin:.6rem auto 0;text-align:center">We're activating your number. The SMS code will appear here shortly.</p>
+      <div class="order" id="otpNumberDisplay">+234 800 000 0000</div>
+      <p style="font-size:.82rem;color:var(--mute)">This usually takes 30–90 seconds. Keep this page open.</p>
+      <button class="btn" style="margin-top:1.4rem" id="backToDashboardFromOtp">Back to dashboard</button>
+    </div>
+  </section>
+
+  <!-- ========== SUPPORT VIEW ========== -->
+  <section class="view" id="v-support">
+    <div class="sec-h" style="margin-top:24px">
+      <div><span class="kicker"><span class="dot"></span>Support</span><h2>How it works</h2></div>
+    </div>
+    <div class="faq">
+      <details class="q gs" open><summary>How do I buy a number?</summary><p>From your dashboard, pick a country, choose a platform, then select a number. If your wallet balance is enough, confirm the purchase and we'll activate the number immediately.</p></details>
+      <details class="q gs"><summary>What if the OTP never arrives?</summary><p>If a code doesn't land within 5 minutes, the amount is automatically refunded to your wallet. No questions asked.</p></details>
+      <details class="q gs"><summary>How do I fund my wallet?</summary><p>Tap Deposit on your dashboard, enter the amount (minimum ₦1,000), and continue to our secure payment page to complete the transfer. Your wallet is credited once the payment is confirmed.</p></details>
+      <details class="q gs"><summary>Are the numbers private?</summary><p>Yes. Each number is used for a single verification and then retired. We never reuse numbers across accounts.</p></details>
+    </div>
+    <div style="margin-top:22px;display:flex;gap:.8rem;flex-wrap:wrap">
+      <a class="tg-btn" href="http://t.me/Numeracustomerbot" target="_blank" rel="noopener"><span>✈️</span> Chat customer service on Telegram</a>
+      <a class="btn" href="mailto:support@numera.example">✉️ Email support</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>© 2025 NUMERA — Foreign numbers, instantly.</span>
+  <span>
+    <a href="#" data-go="home">Home</a> · <a href="#" data-go="support">Support</a> · <a href="#" data-go="dashboard">Dashboard</a> ·
+    <a href="http://t.me/Numeracustomerbot" target="_blank" rel="noopener">Telegram support</a>
+  </span>
+</footer>
+
+<!-- Floating customer service icon -->
+<div class="cs-icon" id="floatCsIcon" title="Customer service">
+  💬<span class="tip">Customer service</span>
+</div>
+
+<!-- Overlay & Sheets -->
+<div class="ov" id="overlay"></div>
+
+<!-- Purchase confirmation sheet -->
+<div class="sheet glass" id="purchaseSheet">
+  <div class="sh">
+    <div><span class="kicker" style="font-size:.68rem">Confirm purchase</span><h3 style="margin-top:.3rem">Dear user</h3></div>
+    <div class="x" id="closePurchaseSheet">✕</div>
+  </div>
+  <p style="font-size:.92rem" id="purchaseMessage">Are you ready to buy this number?</p>
+  <div class="kv" id="purchaseSummary"></div>
+  <div style="display:flex;gap:.6rem;margin-top:1rem">
+    <button class="btn btn-b" id="cancelPurchaseBtn">Cancel</button>
+    <button class="btn btn-p btn-b" id="confirmPurchaseBtn">Purchase</button>
+  </div>
+</div>
+
+<!-- Insufficient funds sheet -->
+<div class="sheet glass" id="insufficientSheet" style="width:min(420px,calc(100% - 28px))">
+  <div class="sh">
+    <div><span class="kicker" style="font-size:.68rem;color:var(--bad)">Insufficient funds</span><h3 style="margin-top:.3rem">Not enough balance</h3></div>
+    <div class="x" id="closeInsufficientSheet">✕</div>
+  </div>
+  <p style="font-size:.9rem">You don't have enough money in your wallet for this number.</p>
+  <p style="font-size:.85rem;margin-top:.6rem" id="insufficientDetail"></p>
+  <div style="display:flex;gap:.6rem;margin-top:1.2rem">
+    <button class="btn btn-b" id="closeInsufficientBtn">Close</button>
+    <button class="btn btn-p btn-b" id="goDepositFromInsufficient">Deposit</button>
+  </div>
+</div>
+
+<!-- Account details card (deposit) -->
+<div class="acct-ov" id="acctOverlay" aria-hidden="true">
+  <div class="acct-card" role="dialog" aria-modal="true" aria-labelledby="acctBank">
+    <button class="acct-x" id="acctClose" aria-label="Close">✕</button>
+
+    <div id="acctLoading" class="acct-state">
+      <div class="acct-spin"></div>
+      <p class="acct-muted">Preparing your account details…</p>
+    </div>
+
+    <div id="acctError" class="acct-state" style="display:none">
+      <div class="acct-icon">!</div>
+      <p id="acctErrorText" class="acct-muted">Something went wrong.</p>
+      <button class="acct-btn" id="acctRetry">Try again</button>
+    </div>
+
+    <div id="acctReady" style="display:none">
+      <p class="acct-kicker">Transfer to</p>
+      <h3 class="acct-bank" id="acctBank">—</h3>
+      <p class="acct-name" id="acctAccountName">—</p>
+
+      <div class="acct-number-row">
+        <span class="acct-number mono" id="acctNumber">—</span>
+        <button class="acct-copy" id="acctCopyBtn">Copy</button>
+      </div>
+
+      <div class="acct-meta">
+        <div><span>Amount</span><b id="acctAmount">₦0</b></div>
+        <div><span>Expires</span><b id="acctExpires">—</b></div>
+      </div>
+
+      <p class="acct-note">Send the exact amount. Your wallet is credited once the transfer is confirmed.</p>
+      <button class="acct-btn acct-btn-p" id="acctPaidBtn">I've sent the money</button>
+    </div>
+  </div>
+</div>
+
+<!-- Withdraw sheet -->
+<div class="sheet glass" id="withdrawSheet" style="width:min(420px,calc(100% - 28px))">
+  <div class="sh">
+    <div><span class="kicker" style="font-size:.68rem">Withdraw</span><h3 style="margin-top:.3rem">Withdraw funds</h3></div>
+    <div class="x" id="closeWithdrawSheet">✕</div>
+  </div>
+  <div class="field">
+    <label>Amount (₦)</label>
+    <input type="number" id="withdrawAmount" placeholder="Min. ₦2,500" min="2500" step="100">
+  </div>
+  <div class="field" style="margin-top:.7rem">
+    <label>Bank name</label>
+    <input type="text" id="withdrawBankName" placeholder="e.g. GTBank, Access, Opay">
+  </div>
+  <div class="field" style="margin-top:.7rem">
+    <label>Account number</label>
+    <input type="text" id="withdrawAccount" placeholder="0123456789" inputmode="numeric" maxlength="10">
+  </div>
+  <p class="err" id="withdrawErr"></p>
+  <button class="btn btn-p btn-b" id="confirmWithdrawBtn" style="margin-top:.8rem">Withdraw</button>
+</div>
+
+<!-- Welcome bonus sheet -->
+<div class="sheet glass" id="welcomeSheet" style="width:min(440px,calc(100% - 28px));text-align:center">
+  <div class="tick" style="margin:0 auto .8rem">🎉</div>
+  <h2>Congratulations!</h2>
+  <p style="margin-top:.5rem">Thanks for using our platform. We've credited your wallet with <b style="color:var(--good)">₦100</b> as a welcome bonus.</p>
+  <div class="order" style="margin:.9rem 0">+ ₦100.00</div>
+  <p style="font-size:.78rem;color:var(--mute);margin-bottom:.6rem">Your payment ID: <b class="mono" id="welcomeUserId" style="color:var(--ac3)">—</b></p>
+  <button class="btn btn-p btn-b" id="closeWelcomeBtn">Awesome, let's go</button>
+</div>
+
+<!-- Signup loading sheet -->
+<div class="sheet glass" id="signupLoadingSheet" style="width:min(360px,calc(100% - 28px))">
+  <div class="loading-sheet">
+    <div class="spinner"></div>
+    <h3>Creating your account…</h3>
+    <p style="font-size:.84rem;margin-top:.5rem;color:var(--mute)">Setting up your wallet and welcome bonus</p>
+  </div>
+</div>
+
+<!-- Customer service sheet -->
+<div class="sheet glass" id="csSheet" style="width:min(400px,calc(100% - 28px));text-align:center">
+  <div class="sh" style="justify-content:center;position:relative">
+    <div><span class="kicker" style="font-size:.68rem">Customer service</span><h3 style="margin-top:.3rem">We're here to help</h3></div>
+    <div class="x" id="closeCsSheet" style="position:absolute;top:0;right:0">✕</div>
+  </div>
+  <p style="font-size:.9rem;margin-bottom:1rem">Our support team replies fastest on Telegram.</p>
+  <a class="tg-btn" href="http://t.me/Numeracustomerbot" target="_blank" rel="noopener" style="justify-content:center;width:100%">
+    <span>✈️</span> Chat on Telegram
+  </a>
+  <p style="font-size:.76rem;color:var(--mute);margin-top:.8rem">http://t.me/Numeracustomerbot</p>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   BACKEND CONFIG — same Render service hosts both frontend + backend
+   ============================================================ */
+const API_BASE = '';
+
+/* ============================================================
+   STATE & DATA
+   ============================================================ */
+const LS_USERS_KEY = 'numera_users_v1';
+const LS_SESSION_KEY = 'numera_session_v1';
+const TG_SUPPORT_URL = 'http://t.me/Numeracustomerbot';
+
+const state = {
+  wallet: 0,
+  transactions: [],
+  selectedCountry: null,
+  selectedPlatform: null,
+  selectedNumber: null,
+  currentView: 'home',
+  currentUser: null,
+};
+
+const countries = [
+  {id:'us', name:'United States', flag:'🇺🇸', dial:'+1', len:10},
+  {id:'uk', name:'United Kingdom', flag:'🇬🇧', dial:'+44', len:10},
+  {id:'ca', name:'Canada', flag:'🇨🇦', dial:'+1', len:10},
+  {id:'de', name:'Germany', flag:'🇩🇪', dial:'+49', len:11},
+  {id:'fr', name:'France', flag:'🇫🇷', dial:'+33', len:9},
+  {id:'ng', name:'Nigeria', flag:'🇳🇬', dial:'+234', len:10},
+  {id:'gh', name:'Ghana', flag:'🇬🇭', dial:'+233', len:9},
+  {id:'ke', name:'Kenya', flag:'🇰🇪', dial:'+254', len:9},
+  {id:'za', name:'South Africa', flag:'🇿🇦', dial:'+27', len:9},
+  {id:'in', name:'India', flag:'🇮🇳', dial:'+91', len:10},
+  {id:'br', name:'Brazil', flag:'🇧🇷', dial:'+55', len:11},
+  {id:'au', name:'Australia', flag:'🇦🇺', dial:'+61', len:10},
+  {id:'jp', name:'Japan', flag:'🇯🇵', dial:'+81', len:10},
+  {id:'sg', name:'Singapore', flag:'🇸🇬', dial:'+65', len:8},
+  {id:'ae', name:'UAE', flag:'🇦🇪', dial:'+971', len:9},
+];
+
+const platforms = [
+  {id:'wa', name:'WhatsApp', abbr:'WA', bg:'linear-gradient(135deg,#25d366,#128c7e)'},
+  {id:'tg', name:'Telegram', abbr:'TG', bg:'linear-gradient(135deg,#2aabee,#229ed9)'},
+  {id:'sg', name:'Signal', abbr:'SG', bg:'linear-gradient(135deg,#3a76f0,#1b4fd8)'},
+  {id:'vb', name:'Viber', abbr:'VB', bg:'linear-gradient(135deg,#7360f2,#4b3bc4)'},
+  {id:'dc', name:'Discord', abbr:'DC', bg:'linear-gradient(135deg,#5865f2,#3b45c4)'},
+];
+
+function generateValidNumber(country){
+  const pad = (n,len)=>String(n).padStart(len,'0');
+  const pick = (arr)=>arr[Math.floor(Math.random()*arr.length)];
+
+  switch(country.id){
+    case 'ng': {
+      const prefixes = ['70','80','81','90','91'];
+      return pick(prefixes) + pad(Math.floor(Math.random()*100000000),8);
+    }
+    case 'uk': {
+      const prefixes = ['71','72','73','74','75','77','78','79'];
+      return pick(prefixes) + pad(Math.floor(Math.random()*1000000000),9);
+    }
+    case 'de': {
+      const prefixes = ['15','16','17'];
+      return pick(prefixes) + pad(Math.floor(Math.random()*100000000),8);
+    }
+    case 'fr': {
+      return (Math.random()<0.5?'6':'7') + pad(Math.floor(Math.random()*100000000),8);
+    }
+    case 'br': {
+      const ddd = pick(['11','21','31','41','51','61','71','81','91']);
+      return ddd + '9' + pad(Math.floor(Math.random()*100000000),8);
+    }
+    case 'in': {
+      const prefixes = ['6','7','8','9'];
+      return pick(prefixes) + pad(Math.floor(Math.random()*1000000000),9);
+    }
+    case 'au': {
+      return '04' + pad(Math.floor(Math.random()*100000000),8);
+    }
+    case 'jp': {
+      const prefixes = ['070','080','090'];
+      return pick(prefixes) + pad(Math.floor(Math.random()*100000000),8);
+    }
+    case 'sg': {
+      return (Math.random()<0.5?'8':'9') + pad(Math.floor(Math.random()*10000000),7);
+    }
+    case 'ae': {
+      const prefixes = ['050','052','054','055','056','058'];
+      return pick(prefixes) + pad(Math.floor(Math.random()*10000000),7);
+    }
+    case 'us':
+    case 'ca': {
+      const areaFirst = 2 + Math.floor(Math.random()*8);
+      const area = areaFirst + pad(Math.floor(Math.random()*100),2);
+      const exFirst = 2 + Math.floor(Math.random()*8);
+      const exchange = exFirst + pad(Math.floor(Math.random()*100),2);
+      return area + exchange + pad(Math.floor(Math.random()*10000),4);
+    }
+    case 'za': {
+      const prefixes = ['07','08','09'];
+      return pick(prefixes) + pad(Math.floor(Math.random()*10000000),7);
+    }
+    case 'gh': {
+      const prefixes = ['02','05'];
+      return pick(prefixes) + pad(Math.floor(Math.random()*10000000),7);
+    }
+    case 'ke': {
+      const prefixes = ['07','01'];
+      return pick(prefixes) + pad(Math.floor(Math.random()*10000000),7);
+    }
+    default:
+      return pad(Math.floor(Math.random()*1000000000),country.len);
+  }
+}
+
+function formatNumber(country, raw){
+  if(country.id === 'ng'){
+    return `${country.dial}${raw}`;
+  }
+  const groups = [];
+  for(let i=0;i<raw.length;i+=3) groups.push(raw.slice(i,i+3));
+  return `${country.dial} ${groups.join(' ')}`.trim();
+}
+
+function generateNumbers(country, platform){
+  const rand = (min,max)=>Math.floor(Math.random()*(max-min+1))+min;
+  const prices = [1000,1200,1400,1500,1600,1800,2000,2200,2500,2800,3000,3200,3500,3800,4000];
+  const count = 80;
+  const nums = [];
+  const used = new Set();
+  for(let i=0;i<count;i++){
+    let raw;
+    let attempts = 0;
+    do {
+      raw = generateValidNumber(country);
+      attempts++;
+    } while(used.has(raw) && attempts < 30);
+    used.add(raw);
+    nums.push({
+      id: `${country.id}-${platform.id}-${i}`,
+      number: formatNumber(country, raw),
+      price: prices[rand(0,prices.length-1)],
+      country: country,
+      platform: platform,
+      hot: i === 0 || i === 5,
+    });
+  }
+  nums.sort(()=>Math.random()-0.5);
+  return nums;
+}
+
+/* ============================================================
+   LOCAL STORAGE — MIRROR OF BACKEND DB
+   ============================================================ */
+function loadUsers(){
+  try { return JSON.parse(localStorage.getItem(LS_USERS_KEY)) || {}; }
+  catch(e){ return {}; }
+}
+function saveUsers(users){ localStorage.setItem(LS_USERS_KEY, JSON.stringify(users)); }
+
+function saveSession(user){
+  localStorage.setItem(LS_SESSION_KEY, JSON.stringify(user));
+  state.currentUser = user;
+}
+function loadSession(){
+  try { return JSON.parse(localStorage.getItem(LS_SESSION_KEY)); }
+  catch(e){ return null; }
+}
+function clearSession(){
+  localStorage.removeItem(LS_SESSION_KEY);
+  state.currentUser = null;
+}
+
+function persistCurrentUser(){
+  if(!state.currentUser) return;
+  const users = loadUsers();
+  users[state.currentUser.id] = state.currentUser;
+  saveUsers(users);
+  saveSession(state.currentUser);
+  syncUserToBackend().catch(()=>{});
+}
+
+async function syncUserToBackend(){
+  if(!state.currentUser) return;
+  try {
+    const res = await fetch(`${API_BASE}/api/auth/sync`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: state.currentUser.email,
+        password: state.currentUser.password,
+      }),
+    });
+    const data = await res.json().catch(()=>({}));
+    if(!res.ok || !data.user) return;
+    applyServerUser(data.user);
+  } catch(e){ /* silent: keep showing the last known balance */ }
+}
+
+// Takes the wallet and history from the server as the source of truth.
+function applyServerUser(u){
+  state.wallet = u.wallet;
+  state.transactions = u.transactions || [];
+  if(state.currentUser){
+    state.currentUser.wallet = state.wallet;
+    state.currentUser.transactions = [...state.transactions];
+    saveSession(state.currentUser);
+  }
+  renderDashboard();
+}
+
+/* ============================================================
+   DOM HELPERS
+   ============================================================ */
+const $ = (s)=>document.querySelector(s);
+const $$ = (s)=>document.querySelectorAll(s);
+
+function formatNaira(n){ return '₦' + n.toLocaleString('en-NG'); }
+function showToast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(()=>t.classList.remove('on'), 2400);
+}
+function showView(name){
+  $$('.view').forEach(v=>v.classList.remove('on'));
+  const el = $('#v-'+name);
+  if(el) el.classList.add('on');
+  state.currentView = name;
+  $$('#navlinks a').forEach(a=>a.classList.toggle('active', a.dataset.go === name));
+  window.scrollTo({top:0, behavior:'smooth'});
+  if(name === 'dashboard') renderDashboard();
+}
+function openSheet(id){ $('#overlay').classList.add('on'); $('#'+id).classList.add('on'); }
+function closeSheet(id){ $('#'+id).classList.remove('on'); $('#overlay').classList.remove('on'); }
+
+/* ============================================================
+   AUTH
+   ============================================================ */
+function switchAuthTab(mode){
+  if(mode === 'login'){
+    $('#tabLogin').classList.add('on');
+    $('#tabSignup').classList.remove('on');
+    $('#loginForm').style.display = 'grid';
+    $('#signupForm').style.display = 'none';
+  } else {
+    $('#tabSignup').classList.add('on');
+    $('#tabLogin').classList.remove('on');
+    $('#signupForm').style.display = 'grid';
+    $('#loginForm').style.display = 'none';
+  }
+}
+
+async function handleSignup(e){
+  e.preventDefault();
+  const firstName = $('#signupFirst').value.trim();
+  const lastName  = $('#signupLast').value.trim();
+  const email     = $('#signupEmail').value.trim().toLowerCase();
+  const phone     = $('#signupPhone').value.trim();
+  const pass      = $('#signupPass').value;
+  const err       = $('#signupErr');
+  err.textContent = '';
+
+  if(firstName.length < 2){ err.textContent = 'Enter a valid first name.'; return; }
+  if(lastName.length < 2){ err.textContent = 'Enter a valid last name.'; return; }
+  if(!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ err.textContent = 'Enter a valid email address.'; return; }
+  if(!phone){ err.textContent = 'Enter your Nigerian phone number.'; return; }
+  if(!pass || pass.length < 6){ err.textContent = 'Password must be at least 6 characters.'; return; }
+
+  openSheet('signupLoadingSheet');
+
+  try {
+    const res = await fetch(`${API_BASE}/api/auth/signup`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ firstName, lastName, email, phone, password: pass, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || null }),
+    });
+    const data = await res.json().catch(()=>({}));
+    if(!res.ok){
+      throw new Error(data.error || `Signup failed (${res.status})`);
+    }
+
+    const newUser = data.user;
+    const users = loadUsers();
+    users[newUser.email] = newUser;
+    saveUsers(users);
+    saveSession(newUser);
+
+    state.wallet = newUser.wallet;
+    state.transactions = [...(newUser.transactions || [])];
+
+    closeSheet('signupLoadingSheet');
+    $('#welcomeUserId').textContent = newUser.userId || '—';
+    openSheet('welcomeSheet');
+  } catch(err2){
+    closeSheet('signupLoadingSheet');
+    $('#signupErr').textContent = err2.message || 'Signup failed';
+  }
+}
+
+async function handleLogin(e){
+  e.preventDefault();
+  const id = $('#loginId').value.trim().toLowerCase();
+  const pass = $('#loginPass').value;
+  const err = $('#loginErr');
+  err.textContent = '';
+
+  try {
+    const res = await fetch(`${API_BASE}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ identifier: id, password: pass }),
+    });
+    const data = await res.json().catch(()=>({}));
+    if(!res.ok){
+      throw new Error(data.error || 'Invalid credentials');
+    }
+
+    const found = data.user;
+    const users = loadUsers();
+    users[found.email] = found;
+    saveUsers(users);
+    saveSession(found);
+
+    state.wallet = found.wallet;
+    state.transactions = [...(found.transactions || [])];
+    showView('dashboard');
+    showToast('Welcome back, ' + (found.firstName || found.username));
+  } catch(err2){
+    $('#loginErr').textContent = err2.message || 'Login failed';
+  }
+}
+
+function logout(){
+  clearSession();
+  showView('home');
+  showToast('Logged out');
+}
+
+/* ============================================================
+   RENDER DASHBOARD
+   ============================================================ */
+function renderDashboard(){
+  if(!state.currentUser){
+    showView('auth');
+    return;
+  }
+  state.wallet = state.currentUser.wallet;
+  state.transactions = [...(state.currentUser.transactions || [])];
+
+  $('#walletBalance').textContent = formatNaira(state.wallet);
+  const uidEl = $('#walletUserId');
+  if(uidEl) uidEl.textContent = state.currentUser.userId ? `ID: ${state.currentUser.userId}` : '';
+  renderTransactions();
+  renderCountries();
+
+  $('#countryStep').style.display = 'block';
+  $('#platformStep').style.display = 'none';
+  $('#numberStep').style.display = 'none';
+  state.selectedCountry = null;
+  state.selectedPlatform = null;
+  state.selectedNumber = null;
+}
+
+function renderTransactions(){
+  const list = $('#txList');
+  if(!state.transactions.length){
+    list.innerHTML = '<p style="font-size:.85rem;color:var(--mute)">No transactions yet.</p>';
+    return;
+  }
+  list.innerHTML = state.transactions.slice(0,5).map(t=>{
+    if(t.pending){
+      return `
+        <div class="ti">
+          <span class="flag">⏳</span>
+          <span class="d">${t.label}</span>
+          <span class="amt pending">Pending ${formatNaira(Math.abs(t.amount))}</span>
+        </div>
+      `;
+    }
+    return `
+      <div class="ti">
+        <span class="flag">${t.flag}</span>
+        <span class="d">${t.label}</span>
+        <span class="amt ${t.type}">${t.type==='pos'?'+':''}${formatNaira(Math.abs(t.amount))}</span>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderCountries(){
+  const grid = $('#countryGrid');
+  const shuffled = [...countries].sort(()=>Math.random()-0.5);
+  grid.innerHTML = shuffled.map(c=>`
+    <div class="country-card gs" data-country="${c.id}">
+      <span class="flag">${c.flag}</span>
+      <div><b>${c.name}</b><i>${c.dial} · ${c.len} digits</i></div>
+    </div>
+  `).join('');
+  grid.querySelectorAll('.country-card').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      const c = countries.find(x=>x.id === el.dataset.country);
+      state.selectedCountry = c;
+      showPlatforms(c);
+    });
+  });
+}
+
+function showPlatforms(country){
+  $('#countryStep').style.display = 'none';
+  $('#platformStep').style.display = 'block';
+  $('#numberStep').style.display = 'none';
+  $('#selectedCountryLabel').textContent = country.flag + ' ' + country.name;
+  const grid = $('#platGrid');
+  grid.innerHTML = platforms.map(p=>`
+    <div class="plat-card gs" data-platform="${p.id}">
+      <span class="pm" style="background:${p.bg}">${p.abbr}</span>
+      <div><b>${p.name}</b><i>OTP ready</i></div>
+    </div>
+  `).join('');
+  grid.querySelectorAll('.plat-card').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      const p = platforms.find(x=>x.id === el.dataset.platform);
+      state.selectedPlatform = p;
+      showNumbers(country, p);
+    });
+  });
+}
+
+function showNumbers(country, platform){
+  $('#countryStep').style.display = 'none';
+  $('#platformStep').style.display = 'none';
+  $('#numberStep').style.display = 'block';
+  $('#selectedPlatformLabel').textContent = platform.name + ' · ' + country.name;
+  const nums = generateNumbers(country, platform);
+  const grid = $('#numberGrid');
+  grid.innerHTML = nums.map(n=>`
+    <div class="num-card gs" data-num='${JSON.stringify({number:n.number,price:n.price,country:n.country,platform:n.platform})}'>
+      <div class="ct">
+        <span class="flag">${country.flag}</span>
+        <div class="t"><b>${platform.name}</b><i>${country.name}</i></div>
+        ${n.hot ? '<span class="pill hot">Hot</span>' : '<span class="pill">Fresh</span>'}
+      </div>
+      <div class="np">${n.number}</div>
+      <div class="cf">
+        <span class="cost">${formatNaira(n.price)}<small>one-time</small></span>
+        <span class="pill">Instant</span>
+      </div>
+    </div>
+  `).join('');
+  grid.querySelectorAll('.num-card').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      const data = JSON.parse(el.dataset.num);
+      attemptPurchase(data);
+    });
+  });
+}
+
+/* ============================================================
+   PURCHASE FLOW
+   ============================================================ */
+let pendingPurchase = null;
+
+function attemptPurchase(numData){
+  if(state.wallet < numData.price){
+    $('#insufficientDetail').textContent = `This number costs ${formatNaira(numData.price)}, but your balance is ${formatNaira(state.wallet)}.`;
+    openSheet('insufficientSheet');
+    return;
+  }
+  pendingPurchase = numData;
+  $('#purchaseMessage').textContent = `Dear user, are you ready to buy ${numData.number}?`;
+  $('#purchaseSummary').innerHTML = `
+    <div><span>Number</span><b class="mono">${numData.number}</b></div>
+    <div><span>Cost</span><b>${formatNaira(numData.price)}</b></div>
+    <div><span>Platform</span><b>${numData.platform.name}</b></div>
+    <div><span>Country</span><b>${numData.country.name}</b></div>
+  `;
+  openSheet('purchaseSheet');
+}
+
+async function confirmPurchase(){
+  if(!pendingPurchase) return;
+  if(!state.currentUser){ showToast('Please log in again'); showView('auth'); return; }
+
+  const {number, price, country, platform} = pendingPurchase;
+  try {
+    const res = await fetch(`${API_BASE}/api/wallet/purchase`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: state.currentUser.email,
+        password: state.currentUser.password,
+        amount: price,
+        label: `${platform.name} number (${country.name})`,
+        flag: country.flag,
+      }),
+    });
+    const data = await res.json().catch(()=>({}));
+    if(!res.ok) throw new Error(data.error || `Purchase failed (${res.status})`);
+
+    applyServerUser(data.user);
+    persistCurrentUser();
+  } catch(err){
+    console.error('purchase failed:', err);
+    showToast(err.message || 'Purchase failed');
+    closeSheet('purchaseSheet');
+    pendingPurchase = null;
+    return;
+  }
+
+  closeSheet('purchaseSheet');
+  $('#otpNumberDisplay').textContent = number;
+  showView('otp');
+  pendingPurchase = null;
+}
+
+/* ============================================================
+   DEPOSIT FLOW
+   ============================================================ */
+let pendingDeposit = null;
+
+function goDeposit(){
+  showView('deposit');
+  $('#bankDetails').style.display = 'none';
+  $('#depositAmount').value = '';
+  pendingDeposit = null;
+}
+
+let lastDepositAmount = 0;
+
+function acctShow(which){
+  $('#acctLoading').style.display = which === 'loading' ? 'flex' : 'none';
+  $('#acctError').style.display   = which === 'error'   ? 'flex' : 'none';
+  $('#acctReady').style.display   = which === 'ready'   ? 'block' : 'none';
+}
+function acctOpen(){
+  $('#acctOverlay').classList.add('open');
+  $('#acctOverlay').setAttribute('aria-hidden', 'false');
+}
+function acctClose(){
+  $('#acctOverlay').classList.remove('open');
+  $('#acctOverlay').setAttribute('aria-hidden', 'true');
+}
+
+async function generateBankDetails(){
+  const amt = parseInt($('#depositAmount').value, 10);
+  if(!amt || amt < 1000){ showToast('Minimum deposit is ₦1,000'); return; }
+  if(!state.currentUser || !state.currentUser.userId){
+    showToast('Please log in again'); showView('auth'); return;
+  }
+  lastDepositAmount = amt;
+  acctOpen();
+  await acctLoad();
+}
+
+async function acctLoad(){
+  acctShow('loading');
+  const btn = $('#generateBankBtn');
+  btn.disabled = true;
+  btn.textContent = 'Creating payment…';
+
+  try {
+    const res = await fetch(`${API_BASE}/api/deposits/initiate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userId: state.currentUser.userId, amount: lastDepositAmount }),
+    });
+    const data = await res.json().catch(()=>({}));
+    if(!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+
+    const ins = data.instructions || {};
+    if(!ins.accountNumber) throw new Error('Bank details unavailable. Please try again.');
+
+    pendingDeposit = { paymentReference: data.paymentReference, amount: data.amount };
+    localStorage.setItem('numera_pending_deposit', JSON.stringify({
+      paymentReference: data.paymentReference,
+      userId: state.currentUser.userId,
+    }));
+
+    $('#acctBank').textContent          = ins.bankName    || 'Bank';
+    $('#acctAccountName').textContent   = ins.accountName || '—';
+    $('#acctNumber').textContent        = ins.accountNumber;
+    $('#acctAmount').textContent        = formatNaira(data.amount || lastDepositAmount);
+    $('#acctExpires').textContent       = ins.expiresAt ? new Date(ins.expiresAt).toLocaleString() : 'No expiry';
+    $('#acctCopyBtn').textContent       = 'Copy';
+    $('#acctCopyBtn').classList.remove('done');
+    acctShow('ready');
+  } catch(err){
+    console.error('deposit initiate failed:', err);
+    $('#acctErrorText').textContent = err.message || 'Could not create payment';
+    acctShow('error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Continue to payment';
+  }
+}
+
+async function copyAcctNumber(){
+  const num = $('#acctNumber').textContent.trim();
+  try {
+    if(navigator.clipboard && window.isSecureContext){
+      await navigator.clipboard.writeText(num);
+    } else {
+      const t = document.createElement('textarea');
+      t.value = num;
+      t.style.position = 'fixed';
+      t.style.opacity = '0';
+      document.body.appendChild(t);
+      t.select();
+      document.execCommand('copy');
+      t.remove();
+    }
+    const b = $('#acctCopyBtn');
+    b.textContent = 'Copied ✓';
+    b.classList.add('done');
+    setTimeout(()=>{ b.textContent = 'Copy'; b.classList.remove('done'); }, 1800);
+  } catch(err){
+    showToast('Could not copy. Select the number and copy it.');
+  }
+}
+
+async function confirmDeposit(){
+  if(!pendingDeposit || !pendingDeposit.paymentReference){
+    showToast('Please open your account details first'); return;
+  }
+  if(!state.currentUser || !state.currentUser.userId){
+    showToast('Please log in again'); showView('auth'); return;
+  }
+
+  const btn = $('#acctPaidBtn');
+  btn.disabled = true;
+  btn.textContent = 'Checking payment…';
+
+  try {
+    const res = await fetch(`${API_BASE}/api/deposits/verify`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        paymentReference: pendingDeposit.paymentReference,
+        userId: state.currentUser.userId,
+      }),
+    });
+    const data = await res.json().catch(()=>({}));
+    if(!res.ok) throw new Error(data.error || `Verification failed (${res.status})`);
+
+    if(data.status === 'SUCCESS'){
+      state.wallet = data.wallet;
+      state.transactions = data.transactions || state.transactions;
+      state.currentUser.wallet = state.wallet;
+      state.currentUser.transactions = [...state.transactions];
+      persistCurrentUser();
+
+      localStorage.removeItem('numera_pending_deposit');
+      pendingDeposit = null;
+      acctClose();
+      showToast(`Wallet credited with ${formatNaira(data.amount)}`);
+      renderDashboard();
+      showView('dashboard');
+    } else {
+      showToast('Transfer not confirmed yet. Your wallet updates once CTEX confirms it.');
+    }
+  } catch(err){
+    console.error('deposit verify failed:', err);
+    showToast(err.message || 'Could not check payment');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "I've sent the money";
+  }
+}
+
+/* ============================================================
+   WITHDRAW FLOW
+   ============================================================ */
+function openWithdraw(){
+  $('#withdrawAmount').value = '';
+  $('#withdrawBankName').value = '';
+  $('#withdrawAccount').value = '';
+  $('#withdrawErr').textContent = '';
+  openSheet('withdrawSheet');
+}
+
+function confirmWithdraw(){
+  const amt = parseInt($('#withdrawAmount').value, 10);
+  const bank = $('#withdrawBankName').value.trim();
+  const acc = $('#withdrawAccount').value.trim();
+  $('#withdrawErr').textContent = '';
+
+  if(!amt || amt < 2500){ $('#withdrawErr').textContent = 'Minimum withdrawal is ₦2,500'; return; }
+  if(!bank || bank.length < 2){ $('#withdrawErr').textContent = 'Please enter your bank name'; return; }
+  if(!acc || acc.length < 10){ $('#withdrawErr').textContent = 'Enter a valid 10-digit account number'; return; }
+  if(amt > state.wallet){ $('#withdrawErr').textContent = 'Insufficient wallet balance'; return; }
+
+  closeSheet('withdrawSheet');
+  showToast(`Withdrawal of ${formatNaira(amt)} is pending. Your balance is unchanged until it is processed.`);
+}
+
+/* ============================================================
+   CUSTOMER SERVICE
+   ============================================================ */
+function openCustomerService(){
+  openSheet('csSheet');
+}
+
+/* ============================================================
+   EVENT BINDINGS
+   ============================================================ */
+document.addEventListener('DOMContentLoaded', ()=>{
+  $$('[data-go]').forEach(el=>{
+    el.addEventListener('click', (e)=>{
+      e.preventDefault();
+      const target = el.dataset.go;
+      if(target === 'dashboard'){
+        if(!state.currentUser){ showView('auth'); return; }
+        showView('dashboard');
+      } else {
+        showView(target);
+      }
+    });
+  });
+
+  $('#continueBtn').addEventListener('click', ()=>{
+    const btn = $('#continueBtn');
+    const original = btn.textContent;
+    btn.textContent = 'Loading...';
+    btn.disabled = true;
+    setTimeout(()=>{
+      btn.textContent = original;
+      btn.disabled = false;
+      if(state.currentUser){
+        showView('dashboard');
+      } else {
+        showView('auth');
+      }
+    }, 3000);
+  });
+
+  $('#tabLogin').addEventListener('click', ()=> switchAuthTab('login'));
+  $('#tabSignup').addEventListener('click', ()=> switchAuthTab('signup'));
+  $('#goSignupLink').addEventListener('click', (e)=>{ e.preventDefault(); switchAuthTab('signup'); });
+  $('#goLoginLink').addEventListener('click', (e)=>{ e.preventDefault(); switchAuthTab('login'); });
+
+  $('#loginForm').addEventListener('submit', handleLogin);
+  $('#signupForm').addEventListener('submit', handleSignup);
+
+  $('#closeWelcomeBtn').addEventListener('click', ()=>{
+    closeSheet('welcomeSheet');
+    showView('dashboard');
+  });
+
+  $('#logoutBtn').addEventListener('click', logout);
+
+  $('#burger').addEventListener('click', ()=> $('#navlinks').classList.toggle('open'));
+  $('#cartBtn').addEventListener('click', ()=> showToast('Cart is empty'));
+
+  $('#depositBtn').addEventListener('click', goDeposit);
+  $('#withdrawBtn').addEventListener('click', openWithdraw);
+
+  $('#backToDashboard').addEventListener('click', ()=> showView('dashboard'));
+  $('#generateBankBtn').addEventListener('click', generateBankDetails);
+  $('#confirmDepositBtn').addEventListener('click', confirmDeposit);
+
+  $('#backToDashboardFromOtp').addEventListener('click', ()=> showView('dashboard'));
+
+  $('#closePurchaseSheet').addEventListener('click', ()=> closeSheet('purchaseSheet'));
+  $('#cancelPurchaseBtn').addEventListener('click', ()=> closeSheet('purchaseSheet'));
+  $('#confirmPurchaseBtn').addEventListener('click', confirmPurchase);
+
+  $('#closeInsufficientSheet').addEventListener('click', ()=> closeSheet('insufficientSheet'));
+  $('#closeInsufficientBtn').addEventListener('click', ()=> closeSheet('insufficientSheet'));
+  $('#goDepositFromInsufficient').addEventListener('click', ()=>{
+    closeSheet('insufficientSheet');
+    goDeposit();
+  });
+
+  $('#closeWithdrawSheet').addEventListener('click', ()=> closeSheet('withdrawSheet'));
+  $('#confirmWithdrawBtn').addEventListener('click', confirmWithdraw);
+  $('#acctClose').addEventListener('click', acctClose);
+  $('#acctOverlay').addEventListener('click', e => { if(e.target.id === 'acctOverlay') acctClose(); });
+  $('#acctRetry').addEventListener('click', acctLoad);
+  $('#acctCopyBtn').addEventListener('click', copyAcctNumber);
+  $('#acctPaidBtn').addEventListener('click', confirmDeposit);
+
+  $('#floatCsIcon').addEventListener('click', openCustomerService);
+  $('#authCsIcon').addEventListener('click', openCustomerService);
+  $('#closeCsSheet').addEventListener('click', ()=> closeSheet('csSheet'));
+
+  $('#overlay').addEventListener('click', ()=>{
+    closeSheet('purchaseSheet');
+    closeSheet('insufficientSheet');
+    closeSheet('withdrawSheet');
+    closeSheet('welcomeSheet');
+    closeSheet('signupLoadingSheet');
+    closeSheet('csSheet');
+  });
+
+  $('#backToCountries').addEventListener('click', ()=>{
+    $('#platformStep').style.display = 'none';
+    $('#countryStep').style.display = 'block';
+    $('#numberStep').style.display = 'none';
+    state.selectedCountry = null;
+  });
+
+  $('#backToPlatforms').addEventListener('click', ()=>{
+    if(!state.selectedCountry) return;
+    showPlatforms(state.selectedCountry);
+  });
+
+  const session = loadSession();
+  if(session){
+    state.currentUser = session;
+    state.wallet = session.wallet;
+    state.transactions = [...(session.transactions || [])];
+  }
+  renderDashboard();
+  syncUserToBackend();
+});
+</script>
+</body>
+</html>
